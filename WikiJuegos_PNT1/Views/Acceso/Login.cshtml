@@ -3,41 +3,76 @@
     Layout = null;
 }
 
-<html>
+<!DOCTYPE html>
+<html lang="es">
 <head>
-    <title>Iniciar Sesión</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar Sesión - WikiJuegos</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background: linear-gradient(180deg, #f7f9fc 0%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+    </style>
 </head>
 
 <body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-sm-12 col-md-5 col-lg-4">
+                
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">WikiJuegos</h2>
+                    <p class="text-muted small">Ingresá a tu cuenta para calificar y dejar tus reseñas.</p>
+                </div>
 
-    <div class="row mt-5 justify-content-center">
-        <div class="col-sm-4">
-            <div class="card">
-                <div class="card-header">Iniciar Sesión</div>
-                <div class="card-body">
+                <div class="bg-white p-4 rounded-4 border shadow-sm">
+                    <h5 class="fw-bold text-dark mb-4">Iniciar Sesión</h5>
+
                     <form asp-controller="Acceso" asp-action="Login" method="post">
-                        <input class="form-control mb-3" type="text" placeholder="Nombre de usuario" required asp-for="Nombre" />
-                        <input class="form-control mb-3" type="password" placeholder="Contraseña" required asp-for="Contra" />
-                        <div class="d-grid gap-2 mb-3">
-                            <button class="btn btn-primary" type="submit">Iniciar Sesión</button>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Nombre" class="form-label small fw-semibold text-secondary">Nombre de usuario</label>
+                            <input class="form-control shadow-sm" type="text" placeholder="Ej: Gabriel88" required asp-for="Nombre" />
+                            <span asp-validation-for="Nombre" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <label asp-for="Contra" class="form-label small fw-semibold text-secondary">Contraseña</label>
+                            </div>
+                            <input class="form-control shadow-sm" type="password" placeholder="••••••••" required asp-for="Contra" />
+                            <span asp-validation-for="Contra" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 my-4">
+                            <button class="btn btn-primary btn-lg fs-6 shadow-sm fw-semibold" type="submit">Ingresar</button>
                         </div>
 
                         @if (ViewData["Mensaje"] != null)
                         {
-                            <div class="alert alert-danger" role="alert">
-                                @ViewData["Mensaje"]
+                            <div class="alert alert-danger py-2 small" role="alert">
+                                ⚠️ @ViewData["Mensaje"]
                             </div>
                         }
 
-                        ¿No tenés una cuenta? <a asp-controller="Acceso" asp-action="Registro">Registrate</a>
+                        <div class="text-center pt-2 small text-muted">
+                            ¿No tenés una cuenta todavía? <a asp-controller="Acceso" asp-action="Registro" class="fw-semibold text-decoration-none">Registrate acá</a>
+                        </div>
                     </form>
                 </div>
+
             </div>
         </div>
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 </body>
 </html>
