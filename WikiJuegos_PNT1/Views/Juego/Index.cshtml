@@ -5,75 +5,67 @@
     ViewData["Title"] = "Juegos";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Juegos</h2>
-    <form class="d-flex" style="width: 40%" asp-action="Buscar" asp-controller="Juego" method="get">
-        <input name="buscar" type="text" class="form-control form-control-sm me-2" style="width: 70%" placeholder="Buscar por nombre..." />
-        <input type="submit" name="name" class="btn btn-sm btn-primary" style="width: 30%" value="Buscar" />
-    </form>
-</div>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="fw-bold">Juegos</h2>
+        <form class="d-flex col-12 col-md-5" asp-action="Buscar" asp-controller="Juego" method="get">
+            <input name="buscar" type="text" class="form-control me-2" placeholder="Buscar juego..." />
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+    </div>
 
-<p>
     @if (User.Identity?.IsAuthenticated == true)
     {
-        <a class="btn btn-outline-primary" asp-action="Create">Crear nuevo juego</a>
+        <div class="mb-4">
+            <a class="btn btn-outline-primary px-4" asp-action="Create">+ Crear nuevo juego</a>
+        </div>
     }
-</p>
 
-
-@if (Model != null && Model.Any())
-{
-    <div class="row row-cols-1 row-cols-md-3 g-4">
-        @foreach (var item in Model)
-        {
-            <div class="col">
-                <div class="card h-100 shadow-sm" style="border-radius: 15px; overflow: hidden; transition: transform .2s;">
-                    <a asp-action="Details" asp-route-id="@item.Id" style="text-decoration: none; color: inherit;">
-                        
-                        @*  SECCIÓN DE LA IMAGEN *@
-                        @if (!string.IsNullOrEmpty(item.ImagenUrl))
-                        {
-                            <img src="@item.ImagenUrl" class="card-img-top" alt="Portada de @item.Nombre" style="height: 200px; object-fit: cover;">
-                        }
-                        else
-                        {
-                            <div class="bg-dark text-white d-flex align-items-center justify-content-center" style="height: 200px;">
-                                <span class="text-uppercase fw-bold">@item.Nombre</span>
-                            </div>
-                        }
-
-                        <div class="card-body">
-                            <h5 class="card-title text-primary fw-bold mb-1">@item.Nombre</h5>
+    @if (Model != null && Model.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-5">
+            @foreach (var item in Model)
+            {
+                <div class="col d-flex align-items-stretch">
+                    <div class="card h-100 shadow-sm border-0" style="border-radius: 20px; overflow: hidden;">
+                        <a asp-action="Details" asp-route-id="@item.Id" style="text-decoration: none; color: inherit;">
                             
-                            @* ⭐ SISTEMA DE VALORACIÓN VISUAL *@
-                            <div class="mb-2">
-                                @for (int i = 0; i < item.Rating; i++)
-                                {
-                                    <span class="text-warning">★</span>
-                                }
-                                @for (int i = item.Rating; i < 5; i++)
-                                {
-                                    <span class="text-muted">☆</span>
-                                }
+                            @if (!string.IsNullOrEmpty(item.ImagenUrl))
+                            {
+                                <img src="@item.ImagenUrl" class="card-img-top" alt="Portada de @item.Nombre" style="height: 220px; object-fit: cover;">
+                            }
+                            else
+                            {
+                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 220px;">
+                                    <span class="text-uppercase fw-bold">Sin imagen</span>
+                                </div>
+                            }
+
+                            <div class="card-body p-4">
+                                <h5 class="card-title text-primary fw-bold mb-2">@item.Nombre</h5>
+                                
+                                <div class="mb-3">
+                                    @for (int i = 0; i < item.Rating; i++) { <span class="text-warning">★</span> }
+                                    @for (int i = item.Rating; i < 5; i++) { <span class="text-muted">☆</span> }
+                                </div>
+
+                                <p class="card-text text-muted mb-1 small"><strong>Estudio:</strong> @item.Desarrollador</p>
+                                <span class="badge bg-info text-dark">@item.Genero</span>
                             </div>
 
-                            <hr />
-                            <p class="card-text mb-1"><strong>Estudio:</strong> @item.Desarrollador</p>
-                            <p class="card-text"><span class="badge bg-info text-dark">@item.Genero</span></p>
-                        </div>
-
-                        <div class="card-footer bg-transparent border-top-0 pb-3">
-                            <div class="d-grid">
-                                <span class="btn btn-sm btn-outline-primary">Ver detalles del juego</span>
+                            <div class="card-footer bg-white border-0 pb-4 px-4">
+                                <div class="d-grid">
+                                    <span class="btn btn-outline-primary btn-sm">Ver detalles</span>
+                                </div>
                             </div>
-                        </div>
-                    </a>
+                        </a>
+                    </div>
                 </div>
-            </div>
-        }
-    </div>
-}
-else
-{
-    <div class="alert alert-info">Todavía no hay juegos en la wiki. ¡Sé el primero en crear uno!</div>
-}
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">Todavía no hay juegos en la wiki. ¡Sé el primero en crear uno!</div>
+    }
+</div>
