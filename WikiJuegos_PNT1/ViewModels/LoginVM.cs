@@ -1,8 +1,13 @@
-﻿namespace WikiJuegos_PNT1.ViewModels
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace WikiJuegos_PNT1.ViewModels
 {
     public class LoginVM
     {
-        public required string Nombre { get; set; }
-        public required string Contra { get; set; }
+        [Required(ErrorMessage = "Ingresá tu nombre de usuario.")]
+        public string Nombre { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Ingresá tu contraseña.")]
+        public string Contra { get; set; } = string.Empty;
     }
 }

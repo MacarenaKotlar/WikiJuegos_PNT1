@@ -13,6 +13,7 @@ namespace WikiJuegos_PNT1.Controllers
     public class AccesoController : Controller
     {
         private readonly WikiJuegosDatabaseContext _context;
+
         public AccesoController(WikiJuegosDatabaseContext context)
         {
             _context = context;
@@ -27,10 +28,15 @@ namespace WikiJuegos_PNT1.Controllers
         [HttpPost]
         public async Task<IActionResult> Registro(RegistroVM modelo)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(modelo);
+            }
+
             if (modelo.Contra != modelo.ConfirmarContra)
             {
-                ViewData["Mensaje"] = "Las contraseñas no coinciden";
-                return View();
+                ViewData["Mensaje"] = "Las contraseñas no coinciden.";
+                return View(modelo);
             }
 
             Usuario usuario = new Usuario()
@@ -44,8 +50,8 @@ namespace WikiJuegos_PNT1.Controllers
 
             if (usuario.Id != 0) return RedirectToAction("Login", "Acceso");
 
-            ViewData["Mensaje"] = "No se pudo crear el usuario";
-            return View();
+            ViewData["Mensaje"] = "No se pudo crear el usuario.";
+            return View(modelo);
         }
 
         [HttpGet]
@@ -57,22 +63,27 @@ namespace WikiJuegos_PNT1.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(LoginVM modelo)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(modelo);
+            }
+
             Usuario? usuario = await _context.Usuario
                 .Where(u =>
-                u.Nombre == modelo.Nombre &&
-                u.Contra == modelo.Contra
+                    u.Nombre == modelo.Nombre &&
+                    u.Contra == modelo.Contra
                 ).FirstOrDefaultAsync();
 
             if (usuario == null)
             {
-                ViewData["Mensaje"] = "Nombre de usuario o contraseña incorrecta";
-                return View();
+                ViewData["Mensaje"] = "Nombre de usuario o contraseña incorrectos.";
+                return View(modelo);
             }
 
             List<Claim> claims = new List<Claim>()
             {
                 new Claim(ClaimTypes.Name, usuario.Nombre),
-                new Claim(ClaimTypes.NameIdentifier, (usuario.Id).ToString())
+                new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString())
             };
 
             ClaimsIdentity claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -85,7 +96,7 @@ namespace WikiJuegos_PNT1.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(claimsIdentity),
                 properties
-                );
+            );
 
             return RedirectToAction("Index", "Home");
         }
