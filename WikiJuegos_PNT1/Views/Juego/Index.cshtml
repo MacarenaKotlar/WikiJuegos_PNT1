@@ -1,64 +1,88 @@
 ﻿@model IEnumerable<WikiJuegos_PNT1.Models.Juego>
-@using System.Security.Claims;
 
 @{
     ViewData["Title"] = "Juegos";
 }
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-5">
-        <h2 class="fw-bold">Juegos</h2>
-        <form class="d-flex col-12 col-md-5" asp-action="Buscar" asp-controller="Juego" method="get">
-            <input name="buscar" type="text" class="form-control me-2" placeholder="Buscar juego..." />
+<div class="py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Catálogo de Juegos</h2>
+            <small class="text-muted">Explorá todas las fichas y las puntuaciones de la comunidad</small>
+        </div>
+
+        <form class="d-flex col-12 col-md-5 gap-2" asp-action="Buscar" asp-controller="Juego" method="get">
+            <input name="buscar" value="@ViewBag.Busqueda" type="text" class="form-control" placeholder="Buscar juego..." />
             <button type="submit" class="btn btn-primary">Buscar</button>
+            @if (!string.IsNullOrEmpty(ViewBag.Busqueda as string))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+            }
         </form>
     </div>
 
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="mb-4">
-            <a class="btn btn-outline-primary px-4" asp-action="Create">+ Crear nuevo juego</a>
+            <a class="btn btn-primary px-4" asp-action="Create">+ Crear nuevo juego</a>
         </div>
     }
 
     @if (Model != null && Model.Any())
     {
-        <div class="row row-cols-1 row-cols-md-3 g-5">
+        <div class="row row-cols-1 row-cols-md-3 g-4">
             @foreach (var item in Model)
             {
+                var tieneComentarios = item.Comentarios != null && item.Comentarios.Any();
+                var promedio = tieneComentarios ? item.Comentarios!.Average(c => c.Puntaje) : (double)item.Rating;
+                var estrellas = (int)Math.Round(promedio);
+
                 <div class="col d-flex align-items-stretch">
-                    <div class="card h-100 shadow-sm border-0" style="border-radius: 20px; overflow: hidden;">
-                        <a asp-action="Details" asp-route-id="@item.Id" style="text-decoration: none; color: inherit;">
-                            
-                            @if (!string.IsNullOrEmpty(item.ImagenUrl))
-                            {
-                                <img src="@item.ImagenUrl" class="card-img-top" alt="Portada de @item.Nombre" style="height: 220px; object-fit: cover;">
-                            }
-                            else
-                            {
-                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 220px;">
-                                    <span class="text-uppercase fw-bold">Sin imagen</span>
-                                </div>
-                            }
+                    <div class="card w-100 h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                        @if (!string.IsNullOrEmpty(item.ImagenUrl))
+                        {
+                            <img src="@item.ImagenUrl" class="card-img-top" alt="Portada de @item.Nombre" style="height: 200px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <span class="text-uppercase fw-bold">Sin imagen</span>
+                            </div>
+                        }
 
-                            <div class="card-body p-4">
-                                <h5 class="card-title text-primary fw-bold mb-2">@item.Nombre</h5>
-                                
-                                <div class="mb-3">
-                                    @for (int i = 0; i < item.Rating; i++) { <span class="text-warning">★</span> }
-                                    @for (int i = item.Rating; i < 5; i++) { <span class="text-muted">☆</span> }
-                                </div>
-
-                                <p class="card-text text-muted mb-1 small"><strong>Estudio:</strong> @item.Desarrollador</p>
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title text-primary fw-bold mb-0">@item.Nombre</h5>
                                 <span class="badge bg-info text-dark">@item.Genero</span>
                             </div>
 
-                            <div class="card-footer bg-white border-0 pb-4 px-4">
-                                <div class="d-grid">
-                                    <span class="btn btn-outline-primary btn-sm">Ver detalles</span>
-                                </div>
+                            <div class="mb-3">
+                                @for (int i = 0; i < estrellas; i++) { <span class="text-warning fs-5">★</span> }
+                                @for (int i = estrellas; i < 5; i++) { <span class="text-muted fs-5">☆</span> }
+                                <small class="text-muted ms-1">
+                                    @if (tieneComentarios)
+                                    {
+                                        @($"{promedio:0.0} ({item.Comentarios!.Count})")
+                                    }
+                                    else if (item.Rating > 0)
+                                    {
+                                        @($"{item.Rating}.0")
+                                    }
+                                    else
+                                    {
+                                        @("Sin puntaje")
+                                    }
+                                </small>
                             </div>
-                        </a>
+
+                            <p class="card-text text-muted mb-0 small"><strong>Estudio:</strong> @item.Desarrollador</p>
+                        </div>
+
+                        <div class="card-footer bg-white border-0 pb-4 px-4">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm w-100">
+                                Ver detalles
+                            </a>
+                        </div>
                     </div>
                 </div>
             }
@@ -66,6 +90,6 @@
     }
     else
     {
-        <div class="alert alert-info">Todavía no hay juegos en la wiki. ¡Sé el primero en crear uno!</div>
+        <div class="alert alert-info">No se encontraron juegos. ¡Podés crear uno nuevo!</div>
     }
 </div>

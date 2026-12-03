@@ -1,55 +1,70 @@
 ﻿@model WikiJuegos_PNT1.Models.Juego
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar Juego";
 }
 
-<h1>Edit</h1>
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-8 col-lg-6">
 
-<h4>Juego</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Nombre" class="control-label"></label>
-                <input asp-for="Nombre" class="form-control" />
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Desarrollador" class="control-label"></label>
-                <input asp-for="Desarrollador" class="form-control" />
-                <span asp-validation-for="Desarrollador" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Descripcion" class="control-label"></label>
-                <input asp-for="Descripcion" class="form-control" />
-                <span asp-validation-for="Descripcion" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="FechaLanzamiento" class="control-label"></label>
-                <input asp-for="FechaLanzamiento" class="form-control" />
-                <span asp-validation-for="FechaLanzamiento" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Genero" class="control-label"></label>
-                <select asp-for="Genero" class="form-control" asp-items="Html.GetEnumSelectList<Genero>()">
-                    <option selected="selected" value="">Please select</option>>>
-                </select>
-                <span asp-validation-for="Genero" class="text-danger"></span>
-            </div>
-            <hb>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+        <div class="mb-4">
+            <h2 class="fw-bold text-primary">Editar Juego</h2>
+            <p class="text-muted small">Modificá los datos de la ficha técnica seleccionada.</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-4 border shadow-sm mb-4">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="form-group mb-3">
+                    <label asp-for="Nombre" class="form-label small fw-semibold text-secondary">Nombre del Juego</label>
+                    <input asp-for="Nombre" class="form-control shadow-sm" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Desarrollador" class="form-label small fw-semibold text-secondary">Estudio / Desarrollador</label>
+                    <input asp-for="Desarrollador" class="form-control shadow-sm" />
+                    <span asp-validation-for="Desarrollador" class="text-danger small"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Descripcion" class="form-label small fw-semibold text-secondary">Descripción</label>
+                    <textarea asp-for="Descripcion" class="form-control shadow-sm" rows="4"></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="FechaLanzamiento" class="form-label small fw-semibold text-secondary">Fecha de Lanzamiento</label>
+                        <input asp-for="FechaLanzamiento" class="form-control shadow-sm" />
+                        <span asp-validation-for="FechaLanzamiento" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="Genero" class="form-label small fw-semibold text-secondary">Género principal</label>
+                        <select asp-for="Genero" class="form-select shadow-sm" asp-items="Html.GetEnumSelectList<Genero>()">
+                            <option selected="selected" value="">-- Seleccioná un género --</option>
+                        </select>
+                        <span asp-validation-for="Genero" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label asp-for="ImagenUrl" class="form-label small fw-semibold text-secondary">URL de la Imagen (Portada)</label>
+                    <input asp-for="ImagenUrl" class="form-control shadow-sm" placeholder="https://..." />
+                    <span asp-validation-for="ImagenUrl" class="text-danger small"></span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg fs-6 shadow-sm fw-semibold">Guardar Cambios</button>
+                    <a asp-action="Index" class="btn btn-light btn-sm text-muted mt-1">Volver al listado</a>
+                </div>
+            </form>
+        </div>
+
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Volver a la lista</a>
 </div>
 
 @section Scripts {

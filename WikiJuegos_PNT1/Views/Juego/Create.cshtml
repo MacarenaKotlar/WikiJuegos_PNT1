@@ -6,7 +6,7 @@
 
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-8 col-lg-6">
-        
+
         <div class="mb-4">
             <h2 class="fw-bold text-primary">Agregar Juego</h2>
             <p class="text-muted small">Completá los campos para sumar una nueva ficha técnica a la wiki.</p>
@@ -28,7 +28,7 @@
                     <span asp-validation-for="Desarrollador" class="text-danger small"></span>
                 </div>
 
-                <div class="form-group mb-3">  
+                <div class="form-group mb-3">
                     <label asp-for="Descripcion" class="form-label small fw-semibold text-secondary">Descripción</label>
                     <textarea asp-for="Descripcion" class="form-control shadow-sm" rows="4" placeholder="Escribí una breve reseña o sinopsis del juego..."></textarea>
                     <span asp-validation-for="Descripcion" class="text-danger small"></span>
@@ -42,18 +42,12 @@
                     </div>
 
                     <div class="col-md-6 form-group mb-3">
-                        <label asp-for="Rating" class="form-label small fw-semibold text-secondary">Puntaje (1 al 5)</label>
-                        <input asp-for="Rating" type="number" class="form-control shadow-sm" min="1" max="5" placeholder="Ej: 5" />
-                        <span asp-validation-for="Rating" class="text-danger small"></span>
+                        <label asp-for="Genero" class="form-label small fw-semibold text-secondary">Género principal</label>
+                        <select asp-for="Genero" class="form-select shadow-sm" asp-items="Html.GetEnumSelectList<Genero>()">
+                            <option selected="selected" value="">-- Seleccioná un género --</option>
+                        </select>
+                        <span asp-validation-for="Genero" class="text-danger small"></span>
                     </div>
-                </div>
-
-                <div class="form-group mb-3">
-                    <label asp-for="Genero" class="form-label small fw-semibold text-secondary">Género principal</label>
-                    <select asp-for="Genero" class="form-select shadow-sm" asp-items="Html.GetEnumSelectList<Genero>()">
-                        <option selected="selected" value="">-- Seleccioná un género --</option>
-                    </select>
-                    <span asp-validation-for="Genero" class="text-danger small"></span>
                 </div>
 
                 <div class="form-group mb-4">

@@ -5,58 +5,58 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - WikiJuegos_PNT1</title>
+    <title>@ViewData["Title"] - WikiJuegos</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WikiJuegos_PNT1.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <div>
-        <header>
-            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
-                <div class="container">
-                    <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
-                        <img src="~/images/logo-small.png" onerror="this.style.display='none'" alt="logo" style="height:40px; margin-right:10px" />
-                        <div>
-                            <div class="h5 mb-0 text-primary">WikiJuegos</div>
-                            <small class="text-muted">Curiosidades y fichas de juegos</small>
-                        </div>
-                    </a>
+<body class="bg-light d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/logo-small.png" onerror="this.style.display='none'" alt="logo" style="height:40px; margin-right:10px" />
+                    <div>
+                        <div class="h5 mb-0 text-white fw-bold">WikiJuegos</div>
+                        <small class="text-white-50 d-block" style="font-size: 0.75rem;">Curiosidades y fichas de juegos</small>
+                    </div>
+                </a>
 
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-                    <div class="collapse navbar-collapse" id="mainNav">
-                        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Juego" asp-action="Index">Juegos</a></li>
-                        </ul>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" asp-controller="Juego" asp-action="Index">Catálogo de Juegos</a>
+                        </li>
+                    </ul>
 
-                        <div class="d-flex align-items-center">
-                            @{
-                                if (User.Identity!.IsAuthenticated)
-                                {
-                                    var userName = User.Claims.Where(c => c.Type == ClaimTypes.Name).Select(c => c.Value).SingleOrDefault();
-                                    <span class="me-3 small">Hola, <strong>@userName</strong></span>
-                                    <a class="btn btn-sm btn-outline-danger" asp-controller="Home" asp-action="Cerrar">Cerrar</a>
-                                }
-                            }
-                        </div>
+                    <div class="d-flex align-items-center">
+                        @if (User.Identity!.IsAuthenticated)
+                        {
+                            var userName = User.Claims.Where(c => c.Type == ClaimTypes.Name).Select(c => c.Value).SingleOrDefault();
+                            <span class="me-3 small text-white-50">Hola, <strong class="text-white">@userName</strong></span>
+                            <a class="btn btn-sm btn-outline-light" asp-controller="Home" asp-action="Cerrar">Cerrar sesión</a>
+                        }
                     </div>
                 </div>
-            </nav>
-        </header>
+            </div>
+        </nav>
+    </header>
 
-        <main class="container my-4">
-            @RenderBody()
-        </main>
-    </div>
+    <main class="container my-4 flex-grow-1">
+        @RenderBody()
+    </main>
 
-    <footer class="border-top bg-light py-3 mt-4">
-        <div class="container text-center small text-muted">
-            &copy; @DateTime.Now.Year - WikiJuegos_PNT1
-            · Actualizado el @DateTime.Now.ToString("dd/MM/yyyy")
+    <footer class="bg-dark text-light py-3 mt-auto border-top border-secondary">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div class="small text-center text-md-start">
+                <strong class="text-white">WikiJuegos</strong>
+                <span class="text-white-50 ms-2">Fichas técnicas y reseñas de la comunidad gamer.</span>
+            </div>
+            <small class="text-white-50">&copy; @DateTime.Now.Year WikiJuegos</small>
         </div>
     </footer>
 

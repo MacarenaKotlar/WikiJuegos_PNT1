@@ -2,113 +2,133 @@
 @using System.Security.Claims;
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = Model.Nombre;
+    var userId = User.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).Select(c => c.Value).SingleOrDefault();
+    var nombresUsuarios = ViewBag.NombresUsuarios as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var tieneComentarios = Model.Comentarios != null && Model.Comentarios.Any();
+    var promedio = tieneComentarios ? Model.Comentarios!.Average(c => c.Puntaje) : (double)Model.Rating;
+    var estrellas = (int)Math.Round(promedio);
 }
 
-<h1>Detalles</h1>
-
-<a asp-action="Index">🡠 Volver a la lista</a>
-<div>
-    <h4>Juego</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombre)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nombre)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Desarrollador)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Desarrollador)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Descripcion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Descripcion)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FechaLanzamiento)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FechaLanzamiento)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Genero)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Genero)
-        </dd>
-    </dl>
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">← Volver al catálogo</a>
 </div>
-<div>
-    @{
-        var userId = User.Claims.Where(c => c.Type == ClaimTypes.NameIdentifier).Select(c => c.Value).SingleOrDefault();
-        if (userId == "1")
-        {
-            <a asp-action="Edit" asp-route-id="@Model?.Id">Editar</a>
-            <span>|</span>
-            <a asp-action="Delete" asp-route-id="@Model?.Id">Editar</a>
-        }
-    }
+
+<div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-5">
+    <div class="row g-0">
+        <div class="col-md-4">
+            @if (!string.IsNullOrEmpty(Model.ImagenUrl))
+            {
+                <img src="@Model.ImagenUrl" class="img-fluid h-100 w-100" alt="Portada de @Model.Nombre" style="object-fit: cover; min-height: 250px;">
+            }
+            else
+            {
+                <div class="bg-secondary text-white d-flex align-items-center justify-content-center h-100" style="min-height: 250px;">
+                    <span class="text-uppercase fw-bold">Sin imagen</span>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                    <h2 class="fw-bold text-primary mb-0">@Model.Nombre</h2>
+                    <span class="badge bg-info text-dark fs-6">@Model.Genero</span>
+                </div>
+
+                <div class="mb-3">
+                    @for (int i = 0; i < estrellas; i++) { <span class="text-warning fs-5">★</span> }
+                    @for (int i = estrellas; i < 5; i++) { <span class="text-muted fs-5">☆</span> }
+                    <span class="text-muted small ms-1">
+                        @(tieneComentarios ? $"{promedio:0.0} / 5 ({Model.Comentarios!.Count} reseñas)" : "Todavía sin reseñas")
+                    </span>
+                </div>
+
+                <p class="mb-3">@Model.Descripcion</p>
+
+                <div class="row text-muted small mb-3">
+                    <div class="col-sm-6"><strong>Desarrollador:</strong> @Model.Desarrollador</div>
+                    <div class="col-sm-6"><strong>Lanzamiento:</strong> @Model.FechaLanzamiento.ToString("dd/MM/yyyy")</div>
+                </div>
+
+                @if (userId == "1")
+                {
+                    <div class="pt-2 border-top d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Editar juego</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Eliminar juego</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="my-4">
-    <h4 class="display-4">Foro de la Comunidad</h4>
-    <p class="lead">Dejá tu opinión sobre los juegos</p>
-    @if(Model != null)
-    {
-        <p class="mb-3">
-            <button onclick="activarVistaComentario('nuevoComentario', 'cancelarNuevoComentario')">➕ Nuevo Comentario</button>
-            <div id="nuevoComentario" style="display: none">
-                @await Html.PartialAsync("~/Views/Comentarios/Create.cshtml", new WikiJuegos_PNT1.Models.Comentario { JuegoId = Model.Id })
-            </div>
-            <button id="cancelarNuevoComentario" onclick="cancelar('nuevoComentario', 'cancelarNuevoComentario')" style="display: none">Cancelar</button>
-        </p>
-        if(Model.Comentarios != null){
-            <table style="width: 100%">
-                @foreach(var item in Model.Comentarios){
-                    <tr>
-                        <td>
-                            @Html.DisplayFor(modelItem => item.Texto)
-                        </td>
-                        <td>
-                            @Html.DisplayFor(modelItem => item.Puntaje)
-                        </td>
-                        <td>
-                            @Html.DisplayFor(modelItem => item.Fecha)
-                        </td>
-                        <td>
-                            @Html.DisplayFor(modelItem => item.UsuarioId)
-                        </td>
-                        <td>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h3 class="fw-bold mb-0">Foro de la Comunidad</h3>
+            <p class="text-muted mb-0 small">Dejá tu opinión y puntaje sobre @Model.Nombre</p>
+        </div>
+        <button id="btnNuevoComentario" class="btn btn-primary" onclick="activarVistaComentario('nuevoComentario', 'cancelarNuevoComentario')">
+            + Nuevo Comentario
+        </button>
+    </div>
 
-                            @if(userId == item.UsuarioId.ToString())
-                            {
-                                <a asp-action="Edit" asp-controller="Comentarios" asp-route-id="@item.Id">Editar</a>
-                                <span>|</span>
-                                <a asp-action="Delete" asp-controller="Comentarios" asp-route-id="@item.Id">Borrar</a>
-                            }
-                        </td>
-                    </tr>
-                }
-            </table>
+    <div id="nuevoComentario" class="card shadow-sm border-0 rounded-4 p-4 mb-4" style="display: none;">
+        @await Html.PartialAsync("~/Views/Comentarios/Create.cshtml", new WikiJuegos_PNT1.Models.Comentario { JuegoId = Model.Id })
+        <button id="cancelarNuevoComentario" class="btn btn-sm btn-outline-secondary mt-2" onclick="cancelar('nuevoComentario', 'cancelarNuevoComentario')" style="display: none;">
+            Cancelar
+        </button>
+    </div>
+
+    @if (Model.Comentarios != null && Model.Comentarios.Any())
+    {
+        @foreach (var item in Model.Comentarios.OrderByDescending(c => c.Fecha))
+        {
+            var autor = (item.UsuarioId.HasValue && nombresUsuarios.ContainsKey(item.UsuarioId.Value))
+                ? nombresUsuarios[item.UsuarioId.Value]
+                : "Usuario de la comunidad";
+
+            <div class="card shadow-sm border-0 rounded-3 mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div>
+                            <strong class="text-dark">@autor</strong>
+                            <small class="text-muted ms-2">@item.Fecha.ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                        <span class="badge bg-warning text-dark px-3 py-2">
+                            ★ @item.Puntaje / 5
+                        </span>
+                    </div>
+
+                    <p class="mb-0">@item.Texto</p>
+
+                    @if (userId == item.UsuarioId.ToString())
+                    {
+                        <div class="mt-3 pt-2 border-top d-flex gap-2">
+                            <a asp-action="Edit" asp-controller="Comentarios" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                            <a asp-action="Delete" asp-controller="Comentarios" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Borrar</a>
+                        </div>
+                    }
+                </div>
+            </div>
         }
+    }
+    else
+    {
+        <div class="alert alert-light border text-muted">
+            Todavía no hay comentarios para este juego. ¡Sé el primero en opinar!
+        </div>
     }
 </div>
 
 <script>
-    function activarVistaComentario(idComentario, idCancelar){
+    function activarVistaComentario(idComentario, idCancelar) {
         document.getElementById(idComentario).style.display = "block";
-        document.getElementById(idCancelar).style.display = "block";
+        document.getElementById(idCancelar).style.display = "inline-block";
     }
 
-    function cancelar(idComentario, idCancelar){
+    function cancelar(idComentario, idCancelar) {
         document.getElementById(idComentario).style.display = "none";
         document.getElementById(idCancelar).style.display = "none";
     }
 </script>
-

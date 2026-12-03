@@ -24,23 +24,29 @@ namespace WikiJuegos_PNT1.Controllers
         // GET: Juego
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Juegos.ToListAsync());
+            var juegos = await _context.Juegos
+                .Include(j => j.Comentarios)
+                .ToListAsync();
+
+            return View(juegos);
         }
 
         // GET: Juego/Buscar
         public async Task<IActionResult> Buscar(string? buscar)
         {
+            ViewBag.Busqueda = buscar;
+
             if (!string.IsNullOrEmpty(buscar))
             {
-                // Optimización Pro: Filtramos directamente en la base de datos usando LINQ, no en memoria.
                 var lstJuegos = await _context.Juegos
+                    .Include(j => j.Comentarios)
                     .Where(j => j.Nombre.ToUpper().Contains(buscar.ToUpper()))
                     .ToListAsync();
 
                 return View("Index", lstJuegos);
             }
 
-            return View("Index", await _context.Juegos.ToListAsync());
+            return View("Index", await _context.Juegos.Include(j => j.Comentarios).ToListAsync());
         }
 
         // GET: Juego/Details/5
@@ -54,11 +60,14 @@ namespace WikiJuegos_PNT1.Controllers
             var juego = await _context.Juegos
                 .Include(j => j.Comentarios)
                 .FirstOrDefaultAsync(m => m.Id == id);
-                
+
             if (juego == null)
             {
                 return NotFound();
             }
+
+            ViewBag.NombresUsuarios = await _context.Set<Usuario>()
+                .ToDictionaryAsync(u => u.Id, u => u.Nombre);
 
             return View(juego);
         }
@@ -72,12 +81,14 @@ namespace WikiJuegos_PNT1.Controllers
         // POST: Juego/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        // ATENCIÓN: Agregados ImagenUrl y Rating al Bind para que impacten en la BD
-        public async Task<IActionResult> Create([Bind("Id,Nombre,Desarrollador,Descripcion,FechaLanzamiento,Genero,ImagenUrl,Rating")] Juego juego)
+        public async Task<IActionResult> Create([Bind("Id,Nombre,Desarrollador,Descripcion,FechaLanzamiento,Genero,ImagenUrl")] Juego juego)
         {
+            // Quitamos Rating de la validación ya que el puntaje se calcula desde las reseñas de la comunidad
+            ModelState.Remove("Rating");
+
             if (ModelState.IsValid)
             {
-                // 1. VALIDACIÓN: Evitar que pongan fechas del futuro
+                // 1. VALIDACIÓN: Evitar fechas futuras
                 if (juego.FechaLanzamiento > DateTime.Now)
                 {
                     ModelState.AddModelError("FechaLanzamiento", "La fecha de lanzamiento no puede ser una fecha futura.");
@@ -85,17 +96,17 @@ namespace WikiJuegos_PNT1.Controllers
                 }
 
                 // 2. VALIDACIÓN: Evitar juegos duplicados (mismo nombre y desarrollador)
-                bool yaExiste = await _context.Juegos.AnyAsync(j => 
-                    j.Nombre.ToLower() == juego.Nombre.ToLower() && 
+                bool yaExiste = await _context.Juegos.AnyAsync(j =>
+                    j.Nombre.ToLower() == juego.Nombre.ToLower() &&
                     j.Desarrollador.ToLower() == juego.Desarrollador.ToLower());
 
                 if (yaExiste)
                 {
-                    // Al usar string.Empty, el error aparece arriba de todo en el Validation Summary
                     ModelState.AddModelError(string.Empty, "¡Error! Ya existe un juego registrado con ese mismo nombre y desarrollador.");
                     return View(juego);
                 }
 
+                juego.Rating = 0;
                 _context.Add(juego);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -122,25 +133,27 @@ namespace WikiJuegos_PNT1.Controllers
         // POST: Juego/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        // ATENCIÓN: También agregados ImagenUrl y Rating al Bind del Edit
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Desarrollador,Descripcion,FechaLanzamiento,Genero,ImagenUrl,Rating")] Juego juego)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Desarrollador,Descripcion,FechaLanzamiento,Genero,ImagenUrl")] Juego juego)
         {
             if (id != juego.Id)
             {
                 return NotFound();
             }
 
+            ModelState.Remove("Rating");
+
             if (ModelState.IsValid)
             {
                 try
                 {
-                    // VALIDACIÓN EN EDICIÓN: Que al editar no rompa la regla de fecha futura
+                    // VALIDACIÓN EN EDICIÓN: Evitar fecha futura
                     if (juego.FechaLanzamiento > DateTime.Now)
                     {
                         ModelState.AddModelError("FechaLanzamiento", "La fecha de lanzamiento no puede ser una fecha futura.");
                         return View(juego);
                     }
 
+                    juego.Rating = 0;
                     _context.Update(juego);
                     await _context.SaveChangesAsync();
                 }
